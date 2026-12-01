@@ -299,7 +299,7 @@ window.TRICARDS_UNITS = [
       ['课', 'kè', 'class; lesson; course', '上课 shàng kè = to go to class'],
       ['级', 'jí', 'grade; level', 'As in 年级 niánjí (grade in school)'],
       ['考', 'kǎo', 'to test; to take an exam', 'As in 考试 kǎoshì (exam; to take a test)'],
-      ['式', 'shì', 'style; form; type', 'As in 正式 zhèngshì (formal)'],
+      ['试', 'shì', 'to try; to test', 'As in 考试 kǎoshì (exam; to take a test)'],
       ['后', 'hòu', 'after; behind; back', 'As in 以后 yǐhòu (after; later)'],
     ],
     phrases: [],
