@@ -280,4 +280,21 @@ window.TRICARDS_UNITS = [
     phrases: [],
     conversations: [],
   },
+  {
+    id: 'unit-6',
+    name: 'Unit 6',
+    description: 'Making Appointments (Integrated Chinese Lesson 6)',
+    characters: [
+      ['话', 'huà', 'speech; words', 'As in 电话 diànhuà (telephone) and 说话 shuō huà (to talk)'],
+      ['喂', 'wéi', 'hello (on the phone)', 'Also pronounced wèi'],
+      ['就', 'jiù', 'precisely; right away; then', '我就是 = This is he/she (speaking)'],
+      ['您', 'nín', 'you (polite)', 'Respectful form of 你'],
+      ['位', 'wèi', 'measure word for people (polite)', '哪位？ nǎ wèi = Who is it? (polite)'],
+      ['午', 'wǔ', 'noon', 'As in 下午 xiàwǔ (afternoon) and 中午 zhōngwǔ (noon)'],
+      ['间', 'jiān', 'space; between; room', 'As in 时间 shíjiān (time)'],
+      ['题', 'tí', 'topic; question (on a test)', 'As in 问题 wèntí (question; problem)'],
+    ],
+    phrases: [],
+    conversations: [],
+  },
 ];
