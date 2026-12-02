@@ -721,6 +721,10 @@ window.TRICARDS_UNITS = [
       ['气', 'qì', 'air; gas; manner', '不客气 bú kèqi = you\'re welcome (neutral tone qi in 客气)'],
       ['说', 'shuō', 'to say; to speak', '说中文 shuō Zhōngwén = to speak Chinese'],
       ['跟', 'gēn', 'with; to follow', '跟我说 = repeat after me; 跟朋友聊天 = chat with a friend'],
+      ['帮', 'bāng', 'to help', '帮我 bāng wǒ = help me'],
+      ['准', 'zhǔn', 'accurate; to allow', 'As in 准备 zhǔnbèi (to prepare)'],
+      ['备', 'bèi', 'to prepare; to get ready', 'As in 准备 zhǔnbèi (to prepare)'],
+      ['练', 'liàn', 'to practice; to drill', 'As in 练习 liànxí (to practice)'],
     ],
     phrases: [
       // From the CHIN 101 phrase list
@@ -817,6 +821,13 @@ window.TRICARDS_UNITS = [
       ["上上个月、上个月、这个月、下个月、下下个月。","Shàng shàng ge yuè, shàng ge yuè, zhège yuè, xià ge yuè, xià xià ge yuè.","The month before last; last month; this month; next month; the month after next."],
       ["怎么跟老师约时间问问题？","Zěnme gēn lǎoshī yuē shíjiān wèn wèntí?","How do you make an appointment with a teacher to ask questions?"],
       ["怎么在美国找工作？","Zěnme zài Měiguó zhǎo gōngzuò?","How do you find work in the United States?"],
+      // More from the CHIN 101 phrase list (unlocked by 帮 准 备 练)
+      ["请你帮我准备一下。","Qǐng nǐ bāng wǒ zhǔnbèi yíxià.","Please help me prepare a little."],
+      ["你可以帮我准备考试吗？","Nǐ kěyǐ bāng wǒ zhǔnbèi kǎoshì ma?","Can you help me prepare for the exam?"],
+      ["要是我帮你学中文，你得请我喝咖啡。","Yàoshi wǒ bāng nǐ xué Zhōngwén, nǐ děi qǐng wǒ hē kāfēi.","If I help you study Chinese, you have to treat me to coffee."],
+      ["我吃了晚饭以后帮你准备。","Wǒ chī le wǎnfàn yǐhòu bāng nǐ zhǔnbèi.","I will help you prepare after dinner."],
+      ["别看电视，你得准备考试。","Bié kàn diànshì, nǐ děi zhǔnbèi kǎoshì.","Do not watch TV; you have to study for the exam."],
+      ["怎么准备考试？","Zěnme zhǔnbèi kǎoshì?","How do you prepare for an exam?"],
     ],
     conversations: [],
   },
