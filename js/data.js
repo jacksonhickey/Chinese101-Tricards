@@ -205,6 +205,7 @@ window.TRICARDS_UNITS = [
       ['大', 'dà', 'big; large; old (age)', 'As in 大哥 dàgē (eldest brother) and 大学 dàxué (university)'],
       ['女', 'nǚ', 'female', "As in 女儿 nǚ'ér (daughter) and 女孩子 nǚ háizi (girl)"],
       ['工', 'gōng', 'work; labor', 'As in 工作 gōngzuò (job; to work)'],
+      ['口', 'kǒu', 'mouth; measure word for family members', '你家有几口人？ = How many people are in your family?'],
     ],
     phrases: [
       // From the CHIN 101 phrase list
@@ -275,6 +276,11 @@ window.TRICARDS_UNITS = [
       ["那个男孩子和那个女孩子都姓李。","Nàge nán háizi hé nàge nǚ háizi dōu xìng Lǐ.","That boy and that girl both have the surname Li."],
       ["他们有两个儿子、一个女儿。","Tāmen yǒu liǎng ge érzi, yí ge nǚ'ér.","They have two sons and one daughter."],
       ["他们的孩子都不在北京工作。","Tāmen de háizi dōu bú zài Běijīng gōngzuò.","Their children all work outside Beijing."],
+      // More from the CHIN 101 phrase list (unlocked by 口)
+      ["你家有几口人？","Nǐ jiā yǒu jǐ kǒu rén?","How many people are in your family?"],
+      ["我家有五口人。","Wǒ jiā yǒu wǔ kǒu rén.","There are five people in my family."],
+      ["我家有四口人：爸爸、妈妈、姐姐和我。","Wǒ jiā yǒu sì kǒu rén: bàba, māma, jiějie hé wǒ.","There are four people in my family: my father, mother, older sister, and me."],
+      ["一家五口。","Yì jiā wǔ kǒu.","A family of five."],
     ],
     conversations: [],
   },
