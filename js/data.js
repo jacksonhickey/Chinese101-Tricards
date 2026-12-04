@@ -725,6 +725,10 @@ window.TRICARDS_UNITS = [
       ['准', 'zhǔn', 'accurate; to allow', 'As in 准备 zhǔnbèi (to prepare)'],
       ['备', 'bèi', 'to prepare; to get ready', 'As in 准备 zhǔnbèi (to prepare)'],
       ['练', 'liàn', 'to practice; to drill', 'As in 练习 liànxí (to practice)'],
+      ['习', 'xí', 'to practice; to study', 'As in 练习 liànxí (to practice) and 学习 xuéxí (to study)'],
+      ['啊', 'a', 'particle (softens or adds feeling)', '好啊 hǎo a = OK! Sure!'],
+      ['但', 'dàn', 'but', 'As in 但是 dànshì (but)'],
+      ['面', 'miàn', 'face; side; surface', 'As in 见面 jiànmiàn (to meet up)'],
     ],
     phrases: [
       // From the CHIN 101 phrase list
@@ -828,6 +832,15 @@ window.TRICARDS_UNITS = [
       ["我吃了晚饭以后帮你准备。","Wǒ chī le wǎnfàn yǐhòu bāng nǐ zhǔnbèi.","I will help you prepare after dinner."],
       ["别看电视，你得准备考试。","Bié kàn diànshì, nǐ děi zhǔnbèi kǎoshì.","Do not watch TV; you have to study for the exam."],
       ["怎么准备考试？","Zěnme zhǔnbèi kǎoshì?","How do you prepare for an exam?"],
+      // More from the CHIN 101 phrase list (unlocked by 习 啊 但 面)
+      ["我们在哪儿见面？","Wǒmen zài nǎr jiànmiàn?","Where shall we meet?"],
+      ["跟我练习说中文，好吗？","Gēn wǒ liànxí shuō Zhōngwén, hǎo ma?","Practice speaking Chinese with me, okay?"],
+      ["你常常跟谁一起练习说中文？","Nǐ chángcháng gēn shéi yìqǐ liànxí shuō Zhōngwén?","Whom do you often practice speaking Chinese with?"],
+      ["我常常跟同学一起练习说中文。","Wǒ chángcháng gēn tóngxué yìqǐ liànxí shuō Zhōngwén.","I often practice speaking Chinese with my classmates."],
+      ["我想跟王朋见面。","Wǒ xiǎng gēn Wáng Péng jiànmiàn.","I would like to meet with Wang Peng."],
+      ["我什么时候跟你见面？","Wǒ shénme shíhou gēn nǐ jiànmiàn?","When shall I meet with you?"],
+      ["好啊，但是你得请我喝咖啡。","Hǎo a, dànshì nǐ děi qǐng wǒ hē kāfēi.","Okay, but you have to treat me to coffee."],
+      ["别打球，你得练习说中文。","Bié dǎ qiú, nǐ děi liànxí shuō Zhōngwén.","Do not play ball; you have to practice speaking Chinese."],
     ],
     conversations: [],
   },
