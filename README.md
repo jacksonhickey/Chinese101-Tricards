@@ -10,7 +10,7 @@ A static site with no build step. Open `index.html` locally, or host it free wit
 - **Slow audio.** Click the pinyin to hear it in Mandarin. Speed is adjustable (0.6× by default), you can pick the voice, and audio can play automatically when the pinyin side appears.
 - **Three modes:** Characters, Phrases, and Conversations. Conversation cards show every line, and you can play one line or the whole dialog.
 - **Units.** Study one unit, several at once, or all of them.
-- **Flashcards.** Swipe right for "know it" and left for "still learning", or use the buttons or arrow keys. Cards you're still learning come back each round until everything is mastered. Includes undo and shuffle, and saves your progress.
+- **Flashcards.** Swipe right for "know it" and left for "still learning", or use the buttons or arrow keys. Cards you're still learning come back each round until everything is mastered. Includes undo and shuffle, and saves your progress. You can also practice in **batches** (5–30 cards): master one batch, then move on to the next group of cards you haven't studied yet.
 - **View all.** See every card at once, with search (`ni hao` finds 你好). You can blur one side to test yourself.
 - **Match.** A timed game for pairing characters with pinyin or definitions. Wrong pairs add a penalty, and your best time is saved.
 - **Quiz.** Multiple choice for any combination of sides, plus a listening mode (hear it, then pick it).

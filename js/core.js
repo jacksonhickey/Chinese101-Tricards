@@ -116,6 +116,7 @@
     theme: 'auto',
     hanziFont: 'sans',
     shuffle: true,
+    batchSize: 0,
     units: [],
     type: 'characters',
     filter: 'all',

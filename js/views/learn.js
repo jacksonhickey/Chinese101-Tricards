@@ -8,17 +8,29 @@
 
   const key = () => 'session:' + ctx.deckKey;
 
+  const BATCH_SIZES = [0, 5, 10, 15, 20, 25, 30];
+  const batchSize = () => {
+    const n = +Settings.get('batchSize') || 0;
+    return BATCH_SIZES.includes(n) ? n : 0;
+  };
+
+  // Batches split the deck into groups of `size`. You master one group before moving on to the next.
+  const batchCount = () => (state.size ? Math.ceil(state.order.length / state.size) : 1);
+  const batchIds = (b) => (state.size ? state.order.slice(b * state.size, (b + 1) * state.size) : state.order.slice());
+
   function fresh() {
     const ids = ctx.deck.map((c) => c.id);
-    return { queue: Settings.get('shuffle') ? shuffle(ids) : ids, mastered: [], learning: [], round: 1 };
+    const order = Settings.get('shuffle') ? shuffle(ids) : ids;
+    const s = { order, size: batchSize(), batch: 0, done: [], queue: [], mastered: [], learning: [], round: 1 };
+    s.queue = s.size ? order.slice(0, s.size) : order.slice();
+    return s;
   }
 
   function load() {
     const saved = Store.get(key(), null);
     const ids = new Set(ctx.deck.map((c) => c.id));
-    if (saved && Array.isArray(saved.queue)) {
-      const all = saved.queue.concat(saved.mastered || [], saved.learning || []);
-      if (all.length === ids.size && all.every((id) => ids.has(id))) return saved;
+    if (saved && Array.isArray(saved.order) && saved.size === batchSize()) {
+      if (saved.order.length === ids.size && saved.order.every((id) => ids.has(id))) return saved;
     }
     return fresh();
   }
@@ -28,8 +40,11 @@
   function phase() {
     if (state.queue.length) return 'card';
     if (state.learning.length) return 'round-end';
+    if (state.batch < batchCount() - 1) return 'batch-end';
     return 'done';
   }
+
+  const totalMastered = () => state.done.length + state.mastered.length;
 
   function mount(el, c) {
     root = el;
@@ -56,12 +71,25 @@
     const total = ctx.deck.length;
     const m = state.mastered.length;
     const p = phase();
+    const batched = !!state.size;
+    const inBatch = batchIds(state.batch).length;
+    const label = batched
+      ? `<span>Batch ${state.batch + 1} of ${batchCount()} · Round ${state.round}</span><span><b>${m}</b> / ${inBatch} in batch · ${totalMastered()} / ${total} total</span>`
+      : `<span>Round ${state.round}</span><span><b>${m}</b> / ${total} mastered</span>`;
     root.innerHTML = `
       <div class="learn">
+        <div class="batch-row">
+          <label class="batch-pick">Practice in batches of
+            <select data-act="batch" aria-label="Batch size">
+              ${BATCH_SIZES.map((n) => `<option value="${n}" ${n === state.size ? 'selected' : ''}>${n ? n : 'All'}</option>`).join('')}
+            </select>
+          </label>
+        </div>
         <div class="learn-head">
           <div class="progress-wrap">
-            <div class="progress-label"><span>Round ${state.round}</span><span><b>${m}</b> / ${total} mastered</span></div>
-            ${TC.progressBar(m, total)}
+            <div class="progress-label">${label}</div>
+            ${TC.progressBar(m, batched ? inBatch : total)}
+            ${batched ? `<div class="progress overall" title="Overall">${'<div class="progress-fill" style="width:' + Math.round((totalMastered() / total) * 100) + '%"></div>'}</div>` : ''}
           </div>
           <div class="learn-tools">
             <button type="button" class="icon-btn" data-act="undo" title="Undo (Z)" aria-label="Undo" ${history.length ? '' : 'disabled'}>${icon('undo')}</button>
@@ -102,6 +130,21 @@
             <button type="button" class="btn ghost" data-act="restart">Start over</button>
           </div>
         </div>`;
+    } else if (p === 'batch-end') {
+      fc = null;
+      const nextN = batchIds(state.batch + 1).length;
+      stage.innerHTML = `
+        <div class="panel center">
+          <div class="done-glyph small" lang="zh-CN">很好！</div>
+          <h2>Batch ${state.batch + 1} of ${batchCount()} done</h2>
+          <p class="big-stat"><span class="good">${totalMastered()}</span> / ${total} cards mastered so far</p>
+          <p class="muted">Next up: ${nextN} card${nextN === 1 ? '' : 's'} you haven't studied yet.</p>
+          <div class="row center wrap">
+            <button type="button" class="btn primary" data-act="next-batch">Next batch (${nextN}) <kbd>Enter</kbd></button>
+            <button type="button" class="btn ghost" data-act="redo-batch">Review this batch again</button>
+            <button type="button" class="btn ghost" data-act="restart">Start over</button>
+          </div>
+        </div>`;
     } else {
       fc = null;
       stage.innerHTML = `
@@ -109,7 +152,7 @@
           <div class="burst" aria-hidden="true">${'<i></i>'.repeat(14)}</div>
           <div class="done-glyph" lang="zh-CN">棒！</div>
           <h2>All ${ctx.deck.length} mastered!</h2>
-          <p class="muted">Finished in ${state.round} round${state.round === 1 ? '' : 's'}.</p>
+          <p class="muted">${batched ? `Finished all ${batchCount()} batches.` : `Finished in ${state.round} round${state.round === 1 ? '' : 's'}.`}</p>
           <div class="row center wrap">
             <button type="button" class="btn primary" data-act="restart">Study again</button>
             <button type="button" class="btn ghost" data-go="match">${icon('zap')} Play Match</button>
@@ -120,6 +163,36 @@
     }
 
     root.querySelector('.learn').addEventListener('click', onClick);
+    root.querySelector('[data-act="batch"]').addEventListener('change', (e) => {
+      Settings.set('batchSize', +e.target.value);
+      restart();
+      TC.toast(+e.target.value ? `Practicing in batches of ${e.target.value}` : 'Practicing all cards at once');
+    });
+  }
+
+  function nextBatch() {
+    if (phase() !== 'batch-end') return;
+    history.push(JSON.stringify(state));
+    state.done = state.done.concat(state.mastered);
+    state.batch += 1;
+    const ids = batchIds(state.batch);
+    state.queue = Settings.get('shuffle') ? shuffle(ids) : ids;
+    state.mastered = [];
+    state.learning = [];
+    state.round = 1;
+    save();
+    render();
+  }
+
+  function redoBatch() {
+    history.push(JSON.stringify(state));
+    const ids = batchIds(state.batch);
+    state.queue = Settings.get('shuffle') ? shuffle(ids) : ids;
+    state.mastered = [];
+    state.learning = [];
+    state.round = 1;
+    save();
+    render();
   }
 
   function onClick(e) {
@@ -133,6 +206,8 @@
     else if (a === 'undo') undo();
     else if (a === 'restart') restart();
     else if (a === 'continue') nextRound();
+    else if (a === 'next-batch') nextBatch();
+    else if (a === 'redo-batch') redoBatch();
     else if (a === 'shuffle') {
       Settings.set('shuffle', !Settings.get('shuffle'));
       if (Settings.get('shuffle') && state.queue.length > 1) {
@@ -255,6 +330,9 @@
       else if (k === 'z' || k === 'Z' || k === 'Backspace') { e.preventDefault(); undo(); }
     } else if (p === 'round-end') {
       if (k === 'Enter' || k === ' ') { e.preventDefault(); nextRound(); }
+      else if (k === 'z' || k === 'Z') undo();
+    } else if (p === 'batch-end') {
+      if (k === 'Enter' || k === ' ') { e.preventDefault(); nextBatch(); }
       else if (k === 'z' || k === 'Z') undo();
     } else if (k === 'z' || k === 'Z') undo();
   }

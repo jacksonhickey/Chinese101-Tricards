@@ -726,3 +726,10 @@ select {
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .001ms !important; transition-duration: .001ms !important; }
 }
+
+/* ---------- Flashcard batches ---------- */
+.batch-row { display: flex; justify-content: flex-end; margin-bottom: 10px; }
+.batch-pick { display: inline-flex; align-items: center; gap: 8px; font-size: .85rem; color: var(--muted); }
+.batch-pick select { font-size: .85rem; padding: .35em 1.9em .35em .75em; }
+.progress.overall { height: 4px; margin-top: 4px; opacity: .7; }
+.progress.overall .progress-fill { background: var(--t4); }
