@@ -127,6 +127,7 @@
       else next();
     });
     root.querySelector('.write').addEventListener('click', (e) => {
+      if (TC.handleFlagChip(e.target)) return;
       const a = e.target.closest('[data-act]');
       if (!a) return;
       const act = a.dataset.act;
@@ -198,6 +199,7 @@
         <span class="fb-sum">${TC.itemSummary(current)}</span>
         <button type="button" class="icon-btn" data-act="speak" aria-label="Play">${icon('volume')}</button>
       </div>
+      ${current.type !== 'character' ? TC.flagPickerHtml(current) : ''}
       <div class="row center">
         ${res !== 'empty' ? '<button type="button" class="btn ghost" data-act="override">I was right</button>' : ''}
         <button type="button" class="btn primary" data-act="next">Continue <kbd>Enter</kbd></button>

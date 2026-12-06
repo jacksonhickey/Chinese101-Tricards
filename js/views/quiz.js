@@ -128,6 +128,7 @@
       </div>`;
     const quiz = root.querySelector('.quiz');
     quiz.addEventListener('click', (e) => {
+      if (TC.handleFlagChip(e.target)) return;
       const o = e.target.closest('.quiz-opt');
       if (o) return choose(+o.dataset.i);
       const a = e.target.closest('[data-act]');
@@ -164,6 +165,7 @@
         <div class="fb bad">${icon('x')} Not quite. <span class="fb-sum">${TC.itemSummary(q.item)}</span>
           <button type="button" class="icon-btn" data-act="speak" aria-label="Play">${icon('volume')}</button>
         </div>
+        ${q.item.type !== 'character' ? TC.flagPickerHtml(q.item) : ''}
         <button type="button" class="btn primary" data-act="next">Next <kbd>Enter</kbd></button>`;
     }
     const lbl = root.querySelector('.progress-label b');

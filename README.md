@@ -15,6 +15,7 @@ A static site with no build step. Open `index.html` locally, or host it free wit
 - **Match.** A timed game for pairing characters with pinyin or definitions. Wrong pairs add a penalty, and your best time is saved.
 - **Quiz.** Multiple choice for any combination of sides, plus a listening mode (hear it, then pick it).
 - **Write.** Type the pinyin (`ni3 hao3` or `nǐ hǎo`), the characters, or the meaning. Answers with the right letters but wrong tones are flagged.
+- **Flag characters.** If a character in a phrase trips you up, tap the ⚑ on the card, or tap the character under a wrong answer in Quiz or Write. Then choose **Characters → ⚑ Flagged characters** to practice just those, from every unit.
 - Tone colors, starred cards, a "Needs work" filter, dark mode, three character styles (黑体 / 宋体 / 楷体), keyboard shortcuts, and a mobile-friendly layout.
 
 Progress is saved in your browser (localStorage).

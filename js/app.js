@@ -121,13 +121,32 @@
     if (f === 'needs') {
       return cards.filter((c) => Progress.needsWork(c.id) || (c.lines && c.lines.some((_, i) => Progress.needsWork(`${c.id}#${i}`))));
     }
+    if (f === 'flagged') {
+      // Phrases / conversations that contain a flagged character.
+      return cards.filter((c) => TC.charsOf(c).some((ch) => Progress.isFlagged(ch)));
+    }
     return cards;
   }
+
+  // Every character card across all units (first one wins if a character appears twice).
+  function allCharacterCards() {
+    const out = [];
+    const seen = new Set();
+    units.forEach((u) => u.characters.forEach((item, i) => {
+      const c = makeCard(item, u, 'characters', i);
+      if (!seen.has(c.hanzi)) { seen.add(c.hanzi); out.push(c); }
+    }));
+    return out;
+  }
+  TC.knownChars = new Set(allCharacterCards().map((c) => c.hanzi));
 
   function buildContext() {
     const typeKey = Settings.get('type');
     const all = rawDeck(typeKey);
-    const deck = applyFilter(all);
+    // Flagged characters are practiced on their own, from every unit (not just the selected ones).
+    const deck = Settings.get('filter') === 'flagged' && typeKey === 'characters'
+      ? allCharacterCards().filter((c) => Progress.isFlagged(c.hanzi))
+      : applyFilter(all);
     const type = TYPES.find((t) => t.key === typeKey) || TYPES[0];
     const sel = Settings.get('units') || [];
     return {
@@ -151,6 +170,12 @@
     }
     if (allCount && f === 'starred') {
       return TC.emptyState('No starred cards', `Tap the ${icon('star')} on a card to star it, then come back here to study just those.`);
+    }
+    if (f === 'flagged') {
+      return TC.emptyState(
+        Progress.flagged().length ? 'No phrases with flagged characters' : 'No flagged characters yet',
+        `When a phrase trips you up, tap the ${icon('flag')} on the card (or the characters under a wrong answer in Quiz and Write) to flag the characters you missed. Then practice them here under <b>Characters</b>.`
+      );
     }
     if (allCount && f === 'needs') {
       return TC.emptyState('Nothing needs work', 'Cards you miss in flashcards, quizzes, and writing show up here. Nice job!');
@@ -191,7 +216,11 @@
       (t) => `<button type="button" role="tab" data-type="${t.key}" class="${t.key === typeKey ? 'on' : ''}" aria-selected="${t.key === typeKey}">${t.label}<span class="tab-count">${countFor(su, t.key)}</span></button>`
     ).join('');
 
-    document.getElementById('filter-select').value = Settings.get('filter');
+    const fsel = document.getElementById('filter-select');
+    const fo = fsel.querySelector('option[value="flagged"]');
+    const nf = Progress.flagged().length;
+    if (fo) fo.textContent = `⚑ Flagged characters${nf ? ` (${nf})` : ''}`;
+    fsel.value = Settings.get('filter');
     const c = ctx || buildContext();
     const n = c.deck.length;
     document.getElementById('deck-count').textContent = `${n} ${n === 1 ? c.type.single : c.type.single + 's'}`;

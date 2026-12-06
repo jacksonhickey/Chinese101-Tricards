@@ -155,6 +155,7 @@
           <p class="muted">${batched ? `Finished all ${batchCount()} batches.` : `Finished in ${state.round} round${state.round === 1 ? '' : 's'}.`}</p>
           <div class="row center wrap">
             <button type="button" class="btn primary" data-act="restart">Study again</button>
+            ${ctx.filter === 'flagged' && ctx.type.key === 'characters' ? `<button type="button" class="btn ghost" data-act="unflag-all">${icon('flag')} Unflag these ${ctx.deck.length}</button>` : ''}
             <button type="button" class="btn ghost" data-go="match">${icon('zap')} Play Match</button>
             <button type="button" class="btn ghost" data-go="quiz">${icon('help')} Take a quiz</button>
             <button type="button" class="btn ghost" data-go="write">${icon('pencil')} Practice writing</button>
@@ -206,6 +207,11 @@
     else if (a === 'undo') undo();
     else if (a === 'restart') restart();
     else if (a === 'continue') nextRound();
+    else if (a === 'unflag-all') {
+      Progress.clearFlags(ctx.deck.map((c) => c.hanzi));
+      TC.toast('Flags cleared. Nice work!');
+      ctx.refresh();
+    }
     else if (a === 'next-batch') nextBatch();
     else if (a === 'redo-batch') redoBatch();
     else if (a === 'shuffle') {

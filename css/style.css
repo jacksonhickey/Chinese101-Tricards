@@ -733,3 +733,24 @@ select {
 .batch-pick select { font-size: .85rem; padding: .35em 1.9em .35em .75em; }
 .progress.overall { height: 4px; margin-top: 4px; opacity: .7; }
 .progress.overall .progress-fill { background: var(--t4); }
+
+/* ---------- Flagged characters ---------- */
+.fc-btns { display: inline-flex; gap: 2px; }
+.flag-btn.on { color: var(--accent); }
+.fc-flags:empty { display: none; }
+.fc-flags { padding: 4px 0 8px; }
+.flag-picker { display: flex; flex-direction: column; align-items: center; gap: 8px; width: 100%; }
+.flag-label { display: inline-flex; align-items: center; gap: 6px; font-size: .82rem; font-weight: 600; color: var(--muted); }
+.flag-chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+.flag-chip {
+  min-width: 42px; height: 42px; padding: 0 8px;
+  border-radius: 10px; border: 2px solid var(--border); background: var(--surface);
+  font: 500 1.35rem/1 var(--font-hanzi);
+  transition: border-color .12s ease, background .12s ease, transform .08s ease;
+}
+.flag-chip:hover:not(:disabled) { border-color: color-mix(in srgb, var(--accent) 50%, var(--border)); }
+.flag-chip:active:not(:disabled) { transform: scale(.95); }
+.flag-chip.on { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+.flag-chip:disabled { opacity: .35; cursor: not-allowed; }
+.quiz-feedback .flag-picker { padding: 8px 0 2px; }
+.flagged { text-decoration: underline wavy color-mix(in srgb, var(--accent) 70%, transparent); text-decoration-thickness: 2px; text-underline-offset: .18em; }

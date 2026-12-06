@@ -64,6 +64,7 @@
     right: '<line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/>',
     checkCircle: '<path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/>',
     search: '<circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>',
+    flag: '<path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/>',
   };
   function icon(name, filled) {
     return `<svg class="icon" viewBox="0 0 24 24" aria-hidden="true" fill="${filled ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICONS[name] || ''}</svg>`;
@@ -147,7 +148,20 @@
   /* Progress (stars + per-card stats)                                  */
   /* ------------------------------------------------------------------ */
   const Progress = {
-    data: Object.assign({ stars: {}, stats: {} }, Store.get('progress', {})),
+    data: Object.assign({ stars: {}, stats: {}, flags: {} }, Store.get('progress', {})),
+    // Flagged characters (keyed by the character itself, e.g. "你").
+    isFlagged(ch) { return !!this.data.flags[ch]; },
+    toggleFlag(ch) {
+      if (this.data.flags[ch]) delete this.data.flags[ch];
+      else this.data.flags[ch] = Date.now();
+      this.save();
+      return this.isFlagged(ch);
+    },
+    flagged() { return Object.keys(this.data.flags); },
+    clearFlags(chars) {
+      (chars || this.flagged()).forEach((c) => delete this.data.flags[c]);
+      this.save();
+    },
     save() { Store.set('progress', this.data); },
     isStarred(id) { return !!this.data.stars[id]; },
     toggleStar(id) {
@@ -170,7 +184,7 @@
       return s.wrong > 0 && s.right < s.wrong * 2;
     },
     reset() {
-      this.data = { stars: {}, stats: {} };
+      this.data = { stars: {}, stats: {}, flags: {} };
       this.save();
     },
   };
@@ -221,14 +235,22 @@
   }
 
   function hanziHtml(hanzi, pinyin) {
-    const str = String(hanzi || '');
-    if (!Settings.get('toneColorHanzi')) return esc(str);
-    const chars = Array.from(str);
-    const tones = segments(pinyin).filter((s) => s.tone).map((s) => s.tone);
-    const n = chars.filter((c) => CJK.test(c)).length;
-    if (!n || n !== tones.length) return esc(str);
+    const chars = Array.from(String(hanzi || ''));
+    let tones = null;
+    if (Settings.get('toneColorHanzi')) {
+      const t = segments(pinyin).filter((s) => s.tone).map((s) => s.tone);
+      if (t.length && t.length === chars.filter((c) => CJK.test(c)).length) tones = t;
+    }
+    // In multi-character text, flagged characters get a small marker.
+    const markFlags = chars.filter((c) => CJK.test(c)).length > 1;
     let i = 0;
-    return chars.map((c) => (CJK.test(c) ? `<span class="t${tones[i++]}">${esc(c)}</span>` : esc(c))).join('');
+    return chars
+      .map((c) => {
+        if (!CJK.test(c)) return esc(c);
+        const cls = [tones ? 't' + tones[i++] : '', markFlags && Progress.isFlagged(c) ? 'flagged' : ''].filter(Boolean).join(' ');
+        return cls ? `<span class="${cls}">${esc(c)}</span>` : esc(c);
+      })
+      .join('');
   }
 
   // Reduce pinyin to {letters, tones} so "nǐ hǎo", "ni3 hao3" and "ni3hao3" all compare equal.
@@ -507,6 +529,43 @@
   };
 
   /* ------------------------------------------------------------------ */
+  /* Flagging characters you missed inside phrases                      */
+  /* ------------------------------------------------------------------ */
+  TC.knownChars = TC.knownChars || new Set(); // filled in by app.js
+
+  // Unique characters in a phrase / conversation / line, in order.
+  TC.charsOf = function (item) {
+    const text = item.lines ? item.lines.map((l) => l.hanzi).join('') : item.hanzi;
+    return [...new Set(Array.from(String(text || '')).filter((c) => CJK.test(c)))];
+  };
+
+  // A row of character chips; tapping one flags/unflags it.
+  TC.flagPickerHtml = function (item, label) {
+    const chips = TC.charsOf(item)
+      .map((c) => {
+        const ok = TC.knownChars.has(c);
+        const on = Progress.isFlagged(c);
+        return `<button type="button" class="flag-chip ${on ? 'on' : ''}" data-flag="${esc(c)}" lang="zh-CN" ${ok ? '' : 'disabled title="No character card for this one yet"'} aria-pressed="${on}">${esc(c)}</button>`;
+      })
+      .join('');
+    return `<div class="flag-picker"><span class="flag-label">${icon('flag')} ${esc(label || 'Flag the characters you missed:')}</span><span class="flag-chips">${chips}</span></div>`;
+  };
+
+  // Handle a click on a flag chip. Returns true if it was one.
+  TC.handleFlagChip = function (target) {
+    const chip = target && target.closest && target.closest('[data-flag]');
+    if (!chip || chip.disabled) return false;
+    const c = chip.dataset.flag;
+    const on = Progress.toggleFlag(c);
+    document.querySelectorAll(`[data-flag="${c}"]`).forEach((el) => {
+      el.classList.toggle('on', on);
+      el.setAttribute('aria-pressed', on);
+    });
+    TC.toast(on ? `Flagged ${c}. Practice it under Characters → Flagged.` : `Unflagged ${c}.`);
+    return true;
+  };
+
+  /* ------------------------------------------------------------------ */
   /* Flashcard component (3 sides, animated flip)                       */
   /* ------------------------------------------------------------------ */
   class Flashcard {
@@ -515,15 +574,21 @@
       this.order = Settings.get('sideOrder').slice();
       this.index = 0;
       this.flipping = false;
+      this.showFlags = false;
+      this.isChar = card.type === 'character';
       this.el = h(`
         <div class="flashcard ${card.lines ? 'is-conv' : ''}">
           <div class="fc-inner">
             <div class="fc-top">
               <span class="fc-label"></span>
               <span class="fc-dots"></span>
-              <button type="button" class="icon-btn star-btn" data-action="star" aria-label="Star this card"></button>
+              <span class="fc-btns">
+                <button type="button" class="icon-btn flag-btn" data-action="${this.isChar ? 'flag-self' : 'flags'}" aria-label="${this.isChar ? 'Flag this character' : 'Flag characters you missed'}" title="${this.isChar ? 'Flag this character' : 'Flag characters you missed'}"></button>
+                <button type="button" class="icon-btn star-btn" data-action="star" aria-label="Star this card"></button>
+              </span>
             </div>
             <div class="fc-body"></div>
+            <div class="fc-flags"></div>
             <div class="fc-foot"><span class="fc-unit">${esc(card.unitName || '')}</span><span class="fc-hint"></span></div>
           </div>
           <div class="swipe-tag left">${icon('x')} Still learning</div>
@@ -547,6 +612,15 @@
       const next = this.order[(this.index + 1) % 3];
       this.el.querySelector('.fc-hint').textContent = `Tap for ${SIDE_LABEL[next].toLowerCase()}`;
       this.renderStar();
+      this.renderFlags();
+    }
+
+    renderFlags() {
+      const b = this.el.querySelector('.flag-btn');
+      const on = this.isChar ? Progress.isFlagged(this.card.hanzi) : this.showFlags || TC.charsOf(this.card).some((c) => Progress.isFlagged(c));
+      b.classList.toggle('on', !!on);
+      b.innerHTML = icon('flag', this.isChar && on);
+      this.el.querySelector('.fc-flags').innerHTML = !this.isChar && this.showFlags ? TC.flagPickerHtml(this.card) : '';
     }
 
     renderStar() {
@@ -592,6 +666,21 @@
       if (t && t.closest('[data-action="star"]')) {
         Progress.toggleStar(this.card.id);
         this.renderStar();
+        return;
+      }
+      if (t && t.closest('[data-action="flags"]')) {
+        this.showFlags = !this.showFlags;
+        this.renderFlags();
+        return;
+      }
+      if (t && t.closest('[data-action="flag-self"]')) {
+        const on = Progress.toggleFlag(this.card.hanzi);
+        this.renderFlags();
+        TC.toast(on ? `Flagged ${this.card.hanzi}.` : `Unflagged ${this.card.hanzi}.`);
+        return;
+      }
+      if (t && t.closest('.flag-picker')) {
+        if (TC.handleFlagChip(t)) this.render();
         return;
       }
       const sp = t && t.closest('.speak-target');
